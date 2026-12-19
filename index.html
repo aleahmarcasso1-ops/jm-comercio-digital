@@ -2,32 +2,298 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <!-- Google Tag Manager -->
-    <script>
-    (function(w,d,s,l,i){w[l]=w[l]||[];
-    w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
-    var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
-    j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
-    f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-NWV9BGBD');
-    </script>
-    <!-- End Google Tag Manager -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JM Comercio Digital</title>
 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JM Comercio Digital</title>
+<script>
+window.dataLayer = window.dataLayer || [];
+
+function activarMedicion() {
+  if (window.medicionActiva) return;
+  window.medicionActiva = true;
+  (function(w,d,s,l,i){w[l]=w[l]||[];
+  w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+  var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
+  j.async=true;
+  j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+  f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-NWV9BGBD');
+}
+
+function medir(evento, datos) {
+  if (!window.medicionActiva) return;
+  dataLayer.push({ecommerce:null});
+  dataLayer.push({event:evento,ecommerce:datos});
+}
+</script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#243044}
+header{background:#123b65;color:white;padding:24px;text-align:center}
+header h1{margin:0}
+.banner{background:#e3edf7;padding:35px 20px;text-align:center}
+main{max-width:1200px;margin:auto;padding:24px}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+button{background:#1763a6;color:white;border:0;padding:12px 16px;border-radius:7px;cursor:pointer;font-size:14px}
+button:hover{background:#123b65}
+button.secundario{background:#e5eaf0;color:#243044}
+button:disabled{opacity:.5;cursor:default}
+.productos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.producto{background:white;border:1px solid #e0e5ea;border-radius:12px;padding:20px;text-align:center}
+.foto{font-size:75px;background:#f7f9fb;border-radius:8px;padding:24px}
+.precio{font-size:23px;font-weight:bold;color:#1763a6}
+.categoria{color:#667085;font-size:13px}
+.acciones{display:flex;flex-direction:column;gap:8px}
+.panel{background:white;padding:24px;border-radius:12px;margin-top:30px}
+.linea{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid #eee;flex-wrap:wrap}
+footer{text-align:center;padding:30px;color:#667085}
+dialog{border:0;border-radius:12px;padding:25px;width:min(440px,90%);box-shadow:0 10px 50px #0003}
+dialog::backdrop{background:#0007}
+#consentimiento{background:#fff;padding:18px;border-bottom:1px solid #ddd;text-align:center}
+</style>
 </head>
-<body>
-    <!-- Google Tag Manager (noscript) -->
-    <noscript>
-        <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NWV9BGBD"
-        height="0" width="0" style="display:none;visibility:hidden"></iframe>
-    </noscript>
-    <!-- End Google Tag Manager (noscript) -->
 
-    <h1>JM Comercio Digital</h1>
-    <h2>Laboratorio de Ecommerce y Marketing Digital</h2>
-    <p>Bienvenido a nuestra tienda de pruebas.</p>
+<body>
+
+<div id="consentimiento">
+  <p>Este laboratorio utiliza herramientas de analítica y medición publicitaria. Puedes practicar sin activar el seguimiento.</p>
+  <button onclick="activarMedicion();this.parentElement.hidden=true">
+    Aceptar medición
+  </button>
+  <button class="secundario" onclick="this.parentElement.hidden=true">
+    Rechazar
+  </button>
+</div>
+
+<header>
+  <h1>JM Comercio Digital</h1>
+  <p>Tu supermercado virtual de pruebas</p>
+  <button onclick="document.getElementById('carrito').scrollIntoView()">
+    🛒 Mi carrito (<span id="contador">0</span>)
+  </button>
+</header>
+
+<section class="banner">
+  <h2>Todo lo que necesitas, en un solo lugar</h2>
+  <p>Laboratorio de Ecommerce y Marketing Digital</p>
+</section>
+
+<main>
+<h2>Nuestros productos</h2>
+
+<nav>
+  <button onclick="mostrar('Todos')">Todos</button>
+  <button onclick="mostrar('Alimentos')">Alimentos</button>
+  <button onclick="mostrar('Bebidas')">Bebidas</button>
+  <button onclick="mostrar('Hogar')">Hogar</button>
+  <button onclick="mostrar('Perecederos')">Perecederos</button>
+</nav>
+
+<div class="productos" id="productos"></div>
+
+<section class="panel" id="carrito">
+  <h2>🛒 Carrito de compras</h2>
+  <div id="detalle"></div>
+  <h3>Total: <span id="total">RD$0.00</span></h3>
+  <button id="btnCheckout" onclick="checkout()" disabled>
+    Iniciar checkout
+  </button>
+</section>
+
+<section class="panel" id="checkout" hidden>
+  <h2>Finalizar pedido</h2>
+  <p>Esta es una compra simulada. No se realizará ningún cobro.</p>
+  <button onclick="comprar()">Confirmar compra</button>
+</section>
+
+<section class="panel" id="confirmacion" hidden>
+  <h2>¡Gracias por tu compra!</h2>
+  <p id="numeroPedido"></p>
+</section>
+</main>
+
+<dialog id="modal">
+  <div id="detalleProducto"></div>
+  <button class="secundario" onclick="document.getElementById('modal').close()">
+    Cerrar
+  </button>
+</dialog>
+
+<footer>
+  JM Comercio Digital | Laboratorio educativo
+  <p>Productos y transacciones ficticios.</p>
+</footer>
+
+<script>
+const productos = [
+  {id:'SKU001',nombre:'Arroz selecto 5 lb',precio:185,cat:'Alimentos',icono:'🍚'},
+  {id:'SKU002',nombre:'Aceite vegetal 16 oz',precio:115,cat:'Alimentos',icono:'🫗'},
+  {id:'SKU003',nombre:'Pasta espagueti 1 lb',precio:65,cat:'Alimentos',icono:'🍝'},
+  {id:'SKU004',nombre:'Habichuelas rojas 1 lb',precio:85,cat:'Alimentos',icono:'🫘'},
+  {id:'SKU005',nombre:'Jugo de naranja 1 L',precio:125,cat:'Bebidas',icono:'🧃'},
+  {id:'SKU006',nombre:'Agua mineral 500 ml',precio:25,cat:'Bebidas',icono:'💧'},
+  {id:'SKU007',nombre:'Leche entera 1 L',precio:95,cat:'Bebidas',icono:'🥛'},
+  {id:'SKU008',nombre:'Detergente 1 kg',precio:210,cat:'Hogar',icono:'🧺'},
+  {id:'SKU009',nombre:'Papel higiénico 4 rollos',precio:165,cat:'Hogar',icono:'🧻'},
+  {id:'SKU010',nombre:'Huevos 12 unidades',precio:145,cat:'Perecederos',icono:'🥚'},
+  {id:'SKU011',nombre:'Pollo fresco 2 lb',precio:230,cat:'Perecederos',icono:'🍗'},
+  {id:'SKU012',nombre:'Manzanas 1 lb',precio:110,cat:'Perecederos',icono:'🍎'}
+];
+
+let carrito = {};
+const el = id => document.getElementById(id);
+const moneda = n => 'RD$'+n.toFixed(2);
+const buscar = id => productos.find(p=>p.id===id);
+
+function item(p,cantidad=1){
+  return {
+    item_id:p.id,
+    item_name:p.nombre,
+    item_category:p.cat,
+    price:p.precio,
+    quantity:cantidad
+  };
+}
+
+function mostrar(categoria){
+  const lista = productos.filter(p=>categoria==='Todos'||p.cat===categoria);
+
+  el('productos').innerHTML = lista.map(p=>`
+    <article class="producto">
+      <div class="foto">${p.icono}</div>
+      <p class="categoria">${p.cat}</p>
+      <h3>${p.nombre}</h3>
+      <p class="precio">${moneda(p.precio)}</p>
+      <div class="acciones">
+        <button class="secundario" onclick="ver('${p.id}')">
+          Ver producto
+        </button>
+        <button onclick="agregar('${p.id}')">
+          Agregar al carrito
+        </button>
+      </div>
+    </article>
+  `).join('');
+}
+
+function ver(id){
+  const p=buscar(id);
+  el('detalleProducto').innerHTML=`
+    <div class="foto">${p.icono}</div>
+    <h2>${p.nombre}</h2>
+    <p>${p.cat} | ${p.id}</p>
+    <p class="precio">${moneda(p.precio)}</p>
+    <button onclick="agregar('${id}')">Agregar al carrito</button>
+  `;
+  el('modal').showModal();
+
+  medir('view_item',{
+    currency:'DOP',
+    value:p.precio,
+    items:[item(p)]
+  });
+}
+
+function agregar(id){
+  const p=buscar(id);
+  carrito[id]=(carrito[id]||0)+1;
+  actualizar();
+
+  medir('add_to_cart',{
+    currency:'DOP',
+    value:p.precio,
+    items:[item(p)]
+  });
+}
+
+function quitar(id){
+  if(!carrito[id])return;
+  const p=buscar(id);
+  carrito[id]--;
+  if(carrito[id]<=0)delete carrito[id];
+  actualizar();
+
+  medir('remove_from_cart',{
+    currency:'DOP',
+    value:p.precio,
+    items:[item(p)]
+  });
+}
+
+function itemsCarrito(){
+  return Object.entries(carrito).map(([id,cantidad])=>
+    item(buscar(id),cantidad)
+  );
+}
+
+function totalCarrito(){
+  return itemsCarrito().reduce((s,p)=>s+p.price*p.quantity,0);
+}
+
+function actualizar(){
+  const lista=itemsCarrito();
+
+  el('detalle').innerHTML=lista.length
+    ? lista.map(p=>`
+      <div class="linea">
+        <strong>${p.item_name}</strong>
+        <span>Cantidad: ${p.quantity}</span>
+        <span>${moneda(p.price*p.quantity)}</span>
+        <button onclick="quitar('${p.item_id}')">−</button>
+        <button onclick="agregar('${p.item_id}')">+</button>
+      </div>
+    `).join('')
+    : '<p>Tu carrito está vacío.</p>';
+
+  el('contador').textContent=lista.reduce((s,p)=>s+p.quantity,0);
+  el('total').textContent=moneda(totalCarrito());
+  el('btnCheckout').disabled=!lista.length;
+  el('checkout').hidden=true;
+  el('confirmacion').hidden=true;
+}
+
+function checkout(){
+  if(!itemsCarrito().length)return;
+
+  medir('begin_checkout',{
+    currency:'DOP',
+    value:totalCarrito(),
+    items:itemsCarrito()
+  });
+
+  el('checkout').hidden=false;
+  el('checkout').scrollIntoView({behavior:'smooth'});
+}
+
+function comprar(){
+  if(!itemsCarrito().length)return;
+
+  const pedido='JM-'+Date.now();
+  const total=totalCarrito();
+
+  medir('purchase',{
+    transaction_id:pedido,
+    currency:'DOP',
+    value:total,
+    items:itemsCarrito()
+  });
+
+  carrito={};
+  actualizar();
+
+  el('numeroPedido').textContent=
+    'Pedido '+pedido+' | Total: '+moneda(total);
+
+  el('confirmacion').hidden=false;
+  el('confirmacion').scrollIntoView({behavior:'smooth'});
+}
+
+mostrar('Todos');
+actualizar();
+</script>
+
 </body>
 </html>
